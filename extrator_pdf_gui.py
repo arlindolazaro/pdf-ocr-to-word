@@ -1,14 +1,49 @@
 import tkinter as tk
 from tkinter import filedialog, messagebox
+import os
+import shutil
+from pathlib import Path
+
 from pdf2image import convert_from_path
 import pytesseract
 from docx import Document
 
-# Caminhos no Windows – ALTERA conforme tua máquina
-TESSERACT_PATH = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-POPLER_PATH = r"C:\poppler\Library\bin"
 
-pytesseract.pytesseract.tesseract_cmd = TESSERACT_PATH
+def localizar_tesseract():
+    caminho_configurado = os.getenv("TESSERACT_CMD", "").strip()
+    if caminho_configurado:
+        caminho = Path(caminho_configurado)
+        executavel = str(caminho) if caminho.is_file() else shutil.which(caminho_configurado)
+        if executavel:
+            return executavel
+        raise FileNotFoundError(
+            "Tesseract não encontrado em TESSERACT_CMD. Verifique a configuração."
+        )
+
+    executavel = shutil.which("tesseract")
+    if not executavel:
+        raise FileNotFoundError(
+            "Tesseract não encontrado no PATH. Instale-o ou defina TESSERACT_CMD."
+        )
+    return executavel
+
+
+def localizar_poppler():
+    caminho_configurado = os.getenv("POPPLER_PATH", "").strip()
+    if caminho_configurado:
+        diretorio = Path(caminho_configurado)
+        executaveis = ("pdftoppm", "pdftoppm.exe", "pdftocairo", "pdftocairo.exe")
+        if diretorio.is_dir() and any((diretorio / nome).is_file() for nome in executaveis):
+            return str(diretorio)
+        raise FileNotFoundError(
+            "Poppler não encontrado em POPPLER_PATH. Indique a pasta que contém pdftoppm ou pdftocairo."
+        )
+
+    if not shutil.which("pdftoppm") and not shutil.which("pdftocairo"):
+        raise FileNotFoundError(
+            "Poppler não encontrado no PATH. Instale-o ou defina POPPLER_PATH."
+        )
+    return None
 
 
 def extrair_texto_pdf():
@@ -18,10 +53,14 @@ def extrair_texto_pdf():
         return
 
     try:
+        tesseract_path = localizar_tesseract()
+        poppler_path = localizar_poppler()
+        pytesseract.pytesseract.tesseract_cmd = tesseract_path
+
         status_label.config(text="Convertendo PDF...")
         root.update()
 
-        imagens = convert_from_path(ficheiro_pdf, poppler_path=POPLER_PATH)
+        imagens = convert_from_path(ficheiro_pdf, poppler_path=poppler_path)
 
         documento = Document()
 
@@ -50,7 +89,7 @@ def extrair_texto_pdf():
 
 # Interface Gráfica
 root = tk.Tk()
-root.title("Alazar UnPDF v1.0")
+root.title("PDF OCR to Word")
 root.geometry("600x300")
 root.resizable(False, False)
 
@@ -75,7 +114,7 @@ header_frame = tk.Frame(main_frame, bg="#f0f0f0")
 header_frame.pack(fill=tk.X, pady=(0, style["pad"]))
 
 app_name = tk.Label(header_frame,
-                    text="PDF to DOCX Converter",
+                    text="PDF OCR to Word",
                     font=style["font_title"],
                     bg="#f0f0f0",
                     fg="#333")
@@ -112,7 +151,7 @@ footer_frame = tk.Frame(main_frame, bg="#f0f0f0")
 footer_frame.pack(fill=tk.X, pady=(style["pad"], 0))
 
 footer_text = tk.Label(footer_frame,
-                       text="© 2025 Alazar UnPDF by Lazarus",
+                       text="© 2025 PDF OCR to Word by Lazarus",
                        font=style["font_footer"],
                        bg="#f0f0f0",
                        fg="#999")
