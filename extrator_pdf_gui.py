@@ -13,7 +13,8 @@ def localizar_tesseract():
     caminho_configurado = os.getenv("TESSERACT_CMD", "").strip()
     if caminho_configurado:
         caminho = Path(caminho_configurado)
-        executavel = str(caminho) if caminho.is_file() else shutil.which(caminho_configurado)
+        executavel = str(caminho) if caminho.is_file(
+        ) else shutil.which(caminho_configurado)
         if executavel:
             return executavel
         raise FileNotFoundError(
@@ -32,7 +33,8 @@ def localizar_poppler():
     caminho_configurado = os.getenv("POPPLER_PATH", "").strip()
     if caminho_configurado:
         diretorio = Path(caminho_configurado)
-        executaveis = ("pdftoppm", "pdftoppm.exe", "pdftocairo", "pdftocairo.exe")
+        executaveis = ("pdftoppm", "pdftoppm.exe",
+                       "pdftocairo", "pdftocairo.exe")
         if diretorio.is_dir() and any((diretorio / nome).is_file() for nome in executaveis):
             return str(diretorio)
         raise FileNotFoundError(
