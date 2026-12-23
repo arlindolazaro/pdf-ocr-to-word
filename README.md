@@ -1,92 +1,94 @@
-░█▀█░█▀▄░█▀▀░█▀█░█▀▀░█░█░█▀▀░█▀▄
-░█▀█░█░█░█▀▀░█░█░█░░░█░█░█▀▀░█▀▄
-░▀░▀░▀▀░░▀▀▀░▀▀▀░▀▀▀░▀▀▀░▀▀▀░▀░▀
+# PDF OCR to Word
 
-💻 EXTRATOR DE TEXTO DE PDF ESCANEADO - OCR
-===========================================
+Aplicação desktop em Python que converte páginas de um PDF em imagens, extrai texto com OCR em português e permite guardar o resultado num documento Word (`.docx`).
 
-📌 Descrição:
--------------
-Este é um aplicativo simples que permite extrair texto de documentos PDF escaneados (imagens) usando OCR (Reconhecimento Óptico de Caracteres).
-O texto extraído é exportado para um ficheiro Microsoft Word (.docx).
+## Funcionalidades implementadas
 
-🧠 Objetivo: facilitar tarefas pessoais e académicas, evitando o uso de ferramentas pagas.
+- Seleção de um ficheiro PDF pela interface gráfica.
+- Conversão das páginas do PDF com Poppler.
+- OCR por página com Tesseract, no idioma português (`por`).
+- Apresentação do estado da página em processamento.
+- Exportação do texto extraído para um ficheiro DOCX selecionado pelo utilizador.
+- Mensagens para erros, cancelamento da seleção do ficheiro e cancelamento da gravação.
 
-🛠️ Funcionalidades:
---------------------
-✔ Interface gráfica amigável (Tkinter)
-✔ Seleção de ficheiro PDF escaneado
-✔ Extração de texto com Tesseract OCR
-✔ Exportação do texto para Word (.docx)
-✔ Suporte ao idioma português 🇵🇹
+## Tecnologias e dependências
 
-📦 Requisitos:
---------------
-✔ Python 3.x instalado
-✔ Tesseract OCR instalado
-✔ Poppler for Windows instalado
-✔ Bibliotecas Python:
+- Python e Tkinter (incluído na distribuição Python para Windows).
+- Tesseract OCR e os dados de idioma `por.traineddata`.
+- Poppler.
+- Bibliotecas Python listadas em [requirements.txt](requirements.txt): `pdf2image`, `pytesseract`, `python-docx` e Pillow.
 
-   ▪ pytesseract  
-   ▪ pdf2image  
-   ▪ python-docx  
-   ▪ tkinter (já incluído no Python)
+## Requisitos
 
-📥 Instalação dos pacotes:
----------------------------
-No terminal ou PowerShell:
+- Python 3 com Tkinter.
+- Tesseract OCR com o idioma português instalado.
+- Poppler instalado.
 
-pip install pytesseract pdf2image python-docx
+Tesseract e Poppler são programas externos, não são instalados pelo `pip` nem incluídos no executável PyInstaller atual.
 
-⚙️ Instalação do Tesseract OCR:
--------------------------------
-1. Baixa o Tesseract:
-   https://github.com/UB-Mannheim/tesseract/wiki
+## Instalação
 
-2. Instala e anota o caminho:
-   Ex: C:\Program Files\Tesseract-OCR\tesseract.exe
+Crie e ative um ambiente virtual, instale as dependências e inicie a interface:
 
-3. Baixa o idioma português (por.traineddata):
-   https://github.com/tesseract-ocr/tessdata/raw/main/por.traineddata
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python extrator_pdf_gui.py
+```
 
-4. Copia o ficheiro para:
-   C:\Program Files\Tesseract-OCR\tessdata
+## Configuração do OCR
 
-🧰 Instalação do Poppler (Windows):
------------------------------------
-1. Baixa: https://github.com/oschwartz10612/poppler-windows/releases
-2. Extrai para: C:\poppler
-3. Usa no script: C:\poppler\Library\bin
+A aplicação procura primeiro as ferramentas no `PATH`. Se não estiverem disponíveis, configure os caminhos por ambiente antes de abrir a aplicação:
 
-🚀 Como usar:
--------------
-1. Executa o script: extrator_pdf_gui.py
-2. Seleciona o ficheiro PDF escaneado
-3. Escolhe onde guardar o Word (.docx)
-4. O texto é extraído com sucesso 🎉
+- `TESSERACT_CMD`: caminho completo do executável `tesseract.exe`.
+- `POPPLER_PATH`: caminho da pasta que contém `pdftoppm.exe` ou `pdftocairo.exe`.
 
-📦 Empacotar como EXE (opcional):
----------------------------------
-1. Instala o PyInstaller:
-   pip install pyinstaller
+Exemplo no PowerShell:
 
-2. Gera o executável:
-   pyinstaller --noconsole --onefile extrator_pdf_gui.py
+```powershell
+$env:TESSERACT_CMD = 'C:\Program Files\Tesseract-OCR\tesseract.exe'
+$env:POPPLER_PATH = 'C:\poppler\Library\bin'
+python extrator_pdf_gui.py
+```
 
-3. Vai encontrar o `.exe` em: /dist
+Instale o Tesseract através da distribuição adequada ao seu sistema e confirme que `por.traineddata` está disponível na pasta `tessdata`. Para Windows, o README anterior indicava a distribuição UB Mannheim e releases de Poppler para Windows; consulte os respetivos projetos para obter instruções e licenças atualizadas.
 
-👨‍💻 Autor:
------------
-🧑‍💻 Lazaro Junior  
-📌 Projeto pessoal feito com foco em produtividade, estudo de OCR e automação
+## Empacotamento opcional
 
-📊 Status:
-----------
-✅ Projeto funcional  
-🚧 Melhorias futuras: barra de progresso, ícone personalizado, multi-idiomas
+Instale PyInstaller no ambiente e use a especificação mantida no repositório:
 
-═══════════════════════════════════════
-🌟 Obrigado por usar! Boas extrações 🌟
-═══════════════════════════════════════
-# extract-text-pdf
-App simples em Python com OCR para extrair texto de PDFs escaneados e exportar para Word (.docx). Ideal para evitar ferramentas pagas e ganhar tempo com documentos digitalizados.
+```powershell
+python -m pip install pyinstaller
+pyinstaller extrator_pdf_gui.spec
+```
+
+O `.spec` não empacota Tesseract, Poppler nem `por.traineddata`; esses recursos continuam a ser necessários no computador de destino. As saídas `build/` e `dist/` são artefactos gerados e não são versionadas.
+
+## Testes e validação
+
+Não há suite de testes automatizados configurada. O script pode ser validado sintaticamente com `python -m py_compile extrator_pdf_gui.py`; a conversão completa requer Tesseract, Poppler e um PDF de entrada.
+
+## Estrutura
+
+```text
+pdf-ocr-to-word/
+├── extrator_pdf_gui.py       # Interface e fluxo PDF → OCR → DOCX
+├── extrator_pdf_gui.spec     # Configuração do PyInstaller
+├── requirements.txt          # Dependências Python
+├── LICENSE                   # Licença MIT
+└── README.md
+```
+
+## Capturas de ecrã
+
+- Janela principal: _a adicionar_
+- Resultado DOCX: _a adicionar_
+
+## Créditos e licença
+
+O README anterior atribuía autoria a Lazaro Junior e o rodapé da aplicação creditava Lazarus; estes créditos foram mantidos no histórico/na interface conforme existentes. O ficheiro [LICENSE](LICENSE) mantém a licença MIT e o titular de copyright nele indicado. Consulte as licenças próprias de Tesseract, Poppler e das dependências Python ao redistribuir esses componentes.
+
+## Repositório
+
+[github.com/arlindolazaro/pdf-ocr-to-word](https://github.com/arlindolazaro/pdf-ocr-to-word)
